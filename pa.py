@@ -228,6 +228,7 @@ def delete_project(id):
 
     return redirect("/projects")
 
+
 # ---------------- TASKS ---------------- #
 
 @app.route("/tasks")
@@ -250,41 +251,34 @@ def tasks():
         tasks=data,
         projects=projects
     )
-
-# ---------------- ADD TASK ---------------- #
-
-@app.route("/add_task",methods=["GET","POST"])
+# ---------------- ADD TASK---------------- #
+@app.route("/add_task", methods=["GET", "POST"])
 def add_task():
 
-    conn=get_db()
+    conn = get_db()
 
-    projects=conn.execute(
+    projects = conn.execute(
         "SELECT * FROM projects"
     ).fetchall()
 
-    if request.method=="POST":
+    if request.method == "POST":
 
-        pid=request.form["project"]
-
-        task=request.form["task"]
-
-        emp=request.form["employee"]
-
-        deadline=request.form["deadline"]
-
-        status=request.form["status"]
+        pid = request.form["project"]
+        task = request.form["task"]
+        emp = request.form["employee"]
+        deadline = request.form["deadline"]
+        status = request.form["status"]
 
         conn.execute(
             """
             INSERT INTO tasks
-            (project_id,task_name,assigned_to,deadline,status)
-            VALUES(?,?,?,?,?)
+            (project_id, task_name, assigned_to, deadline, status)
+            VALUES (?, ?, ?, ?, ?)
             """,
-            (pid,task,emp,deadline,status)
+            (pid, task, emp, deadline, status)
         )
 
         conn.commit()
-
         conn.close()
 
         return redirect("/tasks")
@@ -295,6 +289,121 @@ def add_task():
         "add_task.html",
         projects=projects
     )
+# ---------------- EDIT TASK---------------- #
+@app.route("/edit_task/<int:id>", methods=["GET", "POST"])
+def edit_task(id):
+    conn = get_db()
+
+    if request.method == "POST":
+        task_name = request.form["task_name"]
+        status = request.form["status"]
+        deadline = request.form["deadline"]
+
+        conn.execute(
+            """
+            UPDATE tasks
+            SET task_name=?, status=?, deadline=?
+            WHERE id=?
+            """,
+            (task_name, status, deadline, id)
+        )
+
+        conn.commit()
+        conn.close()
+
+        return redirect("/tasks")
+
+    task = conn.execute(
+        "SELECT * FROM tasks WHERE id=?",
+        (id,)
+    ).fetchone()
+
+    conn.close()
+
+    return render_template("edit_task.html", task=task)
+# ---------------- DELETE TASK---------------- #
+@app.route("/delete_task/<int:id>")
+def delete_task(id):
+    conn = get_db()
+
+    conn.execute(
+        "DELETE FROM tasks WHERE id=?",
+        (id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect("/tasks")
+# ---------------- PROFILE---------------- #
+@app.route("/profile", methods=["GET", "POST"])
+def profile():
+
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = get_db()
+
+    user = conn.execute(
+        "SELECT * FROM users WHERE name=?",
+        (session["user"],)
+    ).fetchone()
+
+    conn.close()
+
+    return render_template("profile.html", user=user)
+# ---------------- SETTINGS ---------------- #
+@app.route("/settings", methods=["GET", "POST"])
+def settings():
+
+    if "user" not in session:
+        return redirect("/login")
+
+    conn = get_db()
+
+    user = conn.execute(
+        "SELECT * FROM users WHERE name=?",
+        (session["user"],)
+    ).fetchone()
+
+    conn.close()
+
+    return render_template("settings.html", user=user)
+# ---------------- EDIT_PROJECT ---------------- #
+@app.route("/edit_project/<int:id>", methods=["GET", "POST"])
+def edit_project(id):
+
+    conn = get_db()
+
+    project = conn.execute(
+        "SELECT * FROM projects WHERE id=?",
+        (id,)
+    ).fetchone()
+
+    if request.method == "POST":
+
+        conn.execute("""
+        UPDATE projects
+        SET project_name=?, manager=?, start_date=?, end_date=?, status=?
+        WHERE id=?
+        """,
+        (
+            request.form["project_name"],
+            request.form["manager"],
+            request.form["start"],
+            request.form["end"],
+            request.form["status"],
+            id
+        ))
+
+        conn.commit()
+        conn.close()
+
+        return redirect("/projects")
+
+    conn.close()
+
+    return render_template("edit_project.html", project=project)
 
 # ---------------- AI PREDICTION ---------------- #
 
@@ -351,4 +460,4 @@ def reports():
 
 if __name__=="__main__":
 
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

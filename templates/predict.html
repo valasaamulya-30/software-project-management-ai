@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Risk Prediction | Project Management System</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2><i class="fa-solid fa-diagram-project"></i> PMS</h2>
+
+        <ul>
+            <li>
+                <a href="{{ url_for('dashboard') }}">
+                    <i class="fa-solid fa-house"></i> Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('projects') }}">
+                    <i class="fa-solid fa-folder"></i> Projects
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('tasks') }}">
+                    <i class="fa-solid fa-list-check"></i> Tasks
+                </a>
+            </li>
+
+            <li class="active">
+                <a href="{{ url_for('predict') }}">
+                    <i class="fa-solid fa-brain"></i> AI Prediction
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('profile') }}">
+                    <i class="fa-solid fa-user"></i> Profile
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('settings') }}">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </a>
+            </li>
+
+            <li>
+                <a href="{{ url_for('logout') }}">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="page-header">
+            <h1>AI Project Risk Prediction</h1>
+            <p>Predict the risk level of a project using Artificial Intelligence.</p>
+        </div>
+
+        <div class="form-container">
+
+            <form method="POST" action="{{ url_for('predict') }}">
+
+                <div class="form-group">
+                    <label>Total Tasks</label>
+                    <input type="number" name="tasks" placeholder="Enter number of tasks" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Team Size</label>
+                    <input type="number" name="team" placeholder="Enter team size" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Project Duration (Days)</label>
+                    <input type="number" name="duration" placeholder="Enter duration in days" required>
+                </div>
+
+                <div class="form-buttons">
+
+                    <button type="submit" class="save-btn">
+                        <i class="fa-solid fa-brain"></i>
+                        Predict Risk
+                    </button>
+
+                    <a href="{{ url_for('dashboard') }}" class="cancel-btn">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back
+                    </a>
+
+                </div>
+
+            </form>
+
+            {% if result %}
+
+            <div class="prediction-result">
+
+                <h2>
+                    <i class="fa-solid fa-chart-line"></i>
+                    Prediction Result
+                </h2>
+
+                <h1>{{ result }}</h1>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

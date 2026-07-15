@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Task</title>
+</head>
+<body>
+
+<h2>Edit Task</h2>
+
+<form method="POST">
+
+    <label>Task Name</label><br>
+    <input type="text" name="task" value="{{ task.task_name }}" required><br><br>
+
+    <label>Employee</label><br>
+    <input type="text" name="employee" value="{{ task.assigned_to }}" required><br><br>
+
+    <label>Deadline</label><br>
+    <input type="date" name="deadline" value="{{ task.deadline }}" required><br><br>
+
+    <label>Status</label><br>
+    <select name="status">
+        <option value="Pending" {% if task.status=="Pending" %}selected{% endif %}>Pending</option>
+        <option value="In Progress" {% if task.status=="In Progress" %}selected{% endif %}>In Progress</option>
+        <option value="Completed" {% if task.status=="Completed" %}selected{% endif %}>Completed</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit">Update Task</button>
+
+</form>
+
+<br>
+
+<a href="/tasks">Back</a>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f4f4;
+            margin:0;
+            padding:20px;
+        }
+
+        .container{
+            width:90%;
+            margin:auto;
+        }
+
+        h1{
+            text-align:center;
+            color:#333;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            background:#fff;
+            margin-top:20px;
+        }
+
+        table th, table td{
+            border:1px solid #ddd;
+            padding:12px;
+            text-align:center;
+        }
+
+        table th{
+            background:#007BFF;
+            color:white;
+        }
+
+        a{
+            text-decoration:none;
+            padding:8px 12px;
+            border-radius:5px;
+            color:white;
+        }
+
+        .add{
+            background:green;
+        }
+
+        .edit{
+            background:orange;
+        }
+
+        .delete{
+            background:red;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Task Management</h1>
+
+    <a href="{{ url_for('add_task') }}" class="add">+ Add Task</a>
+
+    <table>
+
+        <tr>
+            <th>ID</th>
+            <th>Task Name</th>
+            <th>Status</th>
+            <th>Deadline</th>
+            <th>Actions</th>
+        </tr>
+
+        {% for task in tasks %}
+
+        <tr>
+
+            <td>{{ task.id }}</td>
+
+            <td>{{ task.task_name }}</td>
+
+            <td>{{ task.status }}</td>
+
+            <td>{{ task.deadline }}</td>
+
+            <td>
+
+                <a class="edit"
+                   href="{{ url_for('edit_task', id=task.id) }}">
+                    Edit
+                </a>
+
+                <a class="delete"
+                   href="{{ url_for('delete_task', id=task.id) }}"
+                   onclick="return confirm('Delete this task?');">
+                    Delete
+                </a>
+
+            </td>
+
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <br>
+
+    <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>
